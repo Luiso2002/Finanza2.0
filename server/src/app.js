@@ -3,6 +3,7 @@ const cors = require('cors');
 const pool = require('./db/pool');
 const accountsRoutes = require('./modules/accounts/accounts.routes');
 const banksRoutes = require('./modules/banks/banks.routes');
+const transactionsRoutes = require('./modules/transactions/transactions.routes');
 
 const app = express();
 const dbUnavailableCodes = new Set([
@@ -25,15 +26,12 @@ app.get('/api/health', async (req, res) => {
 
 app.use('/api/accounts', accountsRoutes);
 app.use('/api/banks', banksRoutes);
+app.use('/api/transactions', transactionsRoutes);
 
 app.use((error, req, res, next) => {
   if (res.headersSent) return next(error);
-
   const status = error.status || (dbUnavailableCodes.has(error.code) ? 503 : 500);
-  if (status >= 500) {
-    console.error('Error de API. Código:', error.code || 'unknown');
-  }
-
+  if (status >= 500) console.error('Error de API. Código:', error.code || 'unknown');
   res.status(status).json({
     error: status === 503
       ? 'No hay conexión disponible con PostgreSQL.'
