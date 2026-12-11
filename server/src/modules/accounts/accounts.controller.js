@@ -2,25 +2,26 @@ const service = require('./accounts.service');
 
 async function getAll(req, res, next) {
   try {
-    res.json(await service.getAll());
-  } catch (err) {
-    next(err);
+    res.json({ data: await service.getAll() });
+  } catch (error) {
+    next(error);
   }
 }
 
 async function getById(req, res, next) {
   try {
-    res.json(await service.getById(req.params.id));
-  } catch (err) {
-    next(err);
+    res.json({ data: await service.getById(req.params.id) });
+  } catch (error) {
+    next(error);
   }
 }
 
 async function create(req, res, next) {
   try {
-    res.status(201).json(await service.create(req.body));
-  } catch (err) {
-    next(err);
+    const account = await service.create(req.body);
+    res.status(201).json({ data: account });
+  } catch (error) {
+    next(error);
   }
 }
 
