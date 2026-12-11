@@ -4,6 +4,7 @@ const pool = require('./db/pool');
 const accountsRoutes = require('./modules/accounts/accounts.routes');
 const banksRoutes = require('./modules/banks/banks.routes');
 const transactionsRoutes = require('./modules/transactions/transactions.routes');
+const transfersRoutes = require('./modules/transfers/transfers.route');
 
 const app = express();
 const dbUnavailableCodes = new Set([
@@ -27,6 +28,7 @@ app.get('/api/health', async (req, res) => {
 app.use('/api/accounts', accountsRoutes);
 app.use('/api/banks', banksRoutes);
 app.use('/api/transactions', transactionsRoutes);
+app.use('/api/transfers', transfersRoutes);
 
 app.use((error, req, res, next) => {
   if (res.headersSent) return next(error);
@@ -42,3 +44,4 @@ app.use((error, req, res, next) => {
 });
 
 module.exports = app;
+
