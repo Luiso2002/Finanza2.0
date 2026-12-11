@@ -46,3 +46,12 @@ footer { display:flex; justify-content:space-between; gap:12px; padding:25px 2px
 .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
 @media(max-width:820px) { .layout { grid-template-columns:1fr; } .account-panel { min-height:0; } .empty { min-height:220px; } }
 @media(max-width:520px) { .shell { width:calc(100% - 26px); } .topbar { height:68px; } .connection { max-width:175px; padding:7px 9px; font-size:9px; } .intro { align-items:start; padding-top:32px; } .count { padding-top:18px; } .account-panel,.form-panel,.bank-panel { padding:18px; } .form-row { gap:7px; } footer { flex-direction:column; } .transaction { gap:8px; } .transaction-amount { font-size:10px; } }
+
+.card-list { display: grid; gap: 12px; }
+.card-item { padding: 17px; border: 1px solid #e8eeea; border-radius: 13px; background: linear-gradient(120deg,#fff,#fbfdfb); }
+.card-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; margin-top: 18px; }
+.card-metrics div { display: grid; gap: 4px; }
+.card-metrics span,.card-info span { color: var(--muted); font-size: 10px; }
+.card-metrics strong { color: var(--navy); font-size: 13px; }
+.card-info { display: grid; gap: 5px; margin-top: 15px; padding-top: 12px; border-top: 1px solid #edf1ed; }
+.card-info strong { color: var(--navy); font-size: 11px; }

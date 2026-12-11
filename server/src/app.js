@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const pool = require('./db/pool');
 const accountsRoutes = require('./modules/accounts/accounts.routes');
+const cardsRoutes = require('./modules/cards/cards.routes');
 const banksRoutes = require('./modules/banks/banks.routes');
 const transactionsRoutes = require('./modules/transactions/transactions.routes');
 const transfersRoutes = require('./modules/transfers/transfers.route');
@@ -26,6 +27,7 @@ app.get('/api/health', async (req, res) => {
 });
 
 app.use('/api/accounts', accountsRoutes);
+app.use('/api/cards', cardsRoutes);
 app.use('/api/banks', banksRoutes);
 app.use('/api/transactions', transactionsRoutes);
 app.use('/api/transfers', transfersRoutes);
@@ -44,4 +46,5 @@ app.use((error, req, res, next) => {
 });
 
 module.exports = app;
+
 

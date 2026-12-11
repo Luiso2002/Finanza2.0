@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import AccountsView from './views/AccountsView';
+import CardsView from './views/CardsView';
 import TransactionsView from './views/TransactionsView';
 import TransfersView from './views/TransfersView';
 import { apiRequest } from './services/api';
@@ -8,7 +9,8 @@ import './App.css';
 const sections = [
   ['accounts', 'Cuentas'],
   ['transactions', 'Movimientos'],
-  ['transfers', 'Transferencias']
+  ['transfers', 'Transferencias'],
+  ['cards', 'Tarjetas']
 ];
 
 export default function App() {
@@ -60,6 +62,7 @@ export default function App() {
       {section === 'accounts' && <AccountsView />}
       {section === 'transactions' && <TransactionsView />}
       {section === 'transfers' && <TransfersView />}
+      {section === 'cards' && <CardsView />}
 
       <footer>
         <span>Finanzas personales</span>
