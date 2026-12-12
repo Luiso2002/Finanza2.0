@@ -22,10 +22,14 @@ async function getOptions() {
 
 async function create(input = {}) {
   const fromAccountId = String(input.fromAccountId ?? '');
-  const toAccountId = String(input.toAccountId ?? '');
+  const toAccountId = input.toAccountId ? String(input.toAccountId) : null;
+  const toCardId = input.toCardId ? String(input.toCardId) : null;
 
-  if (!/^[1-9]\d*$/.test(fromAccountId) || !/^[1-9]\d*$/.test(toAccountId)) {
-    throw httpError('Selecciona una cuenta de origen y una de destino.');
+  if (!/^[1-9]\d*$/.test(fromAccountId) || Boolean(toAccountId) === Boolean(toCardId)) {
+    throw httpError('Selecciona una cuenta de origen y una cuenta o tarjeta de destino.');
+  }
+  if ((toAccountId && !/^[1-9]\d*$/.test(toAccountId)) || (toCardId && !/^[1-9]\d*$/.test(toCardId))) {
+    throw httpError('Selecciona un destino válido.');
   }
   if (fromAccountId === toAccountId) {
     throw httpError('La cuenta de origen y destino deben ser distintas.');
@@ -42,27 +46,34 @@ async function create(input = {}) {
   const note = typeof input.note === 'string' ? input.note.trim() : '';
   if (note.length > 500) throw httpError('La descripción no puede superar 500 caracteres.');
 
-  const accounts = await repo.findAccountsByIds([fromAccountId, toAccountId]);
-  if (accounts.length !== 2) throw httpError('No se encontraron ambas cuentas activas.');
-
+  const accounts = await repo.findAccountsByIds(toAccountId ? [fromAccountId, toAccountId] : [fromAccountId]);
   const source = accounts.find((account) => String(account.id) === fromAccountId);
-  const destination = accounts.find((account) => String(account.id) === toAccountId);
-  if (!source || !destination) throw httpError('No se encontraron ambas cuentas activas.');
-  if (source.currency !== destination.currency) {
-    throw httpError('Por ahora las transferencias requieren cuentas en la misma moneda.');
+  if (!source || (toAccountId && !accounts.some((account) => String(account.id) === toAccountId))) {
+    throw httpError('No se encontraron las cuentas activas seleccionadas.');
+  }
+  if (toAccountId) {
+    const destination = accounts.find((account) => String(account.id) === toAccountId);
+    if (source.currency !== destination.currency) {
+      throw httpError('Por ahora las transferencias requieren cuentas en la misma moneda.');
+    }
+  }
+  if (toCardId) {
+    const card = await repo.findCreditCardById(toCardId);
+    if (!card || !card.isActive || card.type !== 'credit') throw httpError('Selecciona una tarjeta de crédito activa.');
   }
 
   try {
     const transferId = await repo.create({
       fromAccountId,
       toAccountId,
+      toCardId,
       amount,
       occurredOn,
       note: note || null
     });
     return repo.findById(transferId);
   } catch (error) {
-    if (error.code === '23503') throw httpError('Una de las cuentas ya no existe.');
+    if (error.code === '23503') throw httpError('Una de las cuentas o tarjetas ya no existe.');
     if (error.code === '23514' || error.code === '22P02') {
       throw httpError('Los datos de la transferencia no son válidos.');
     }

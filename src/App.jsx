@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import AccountsView from './views/AccountsView';
 import CardsView from './views/CardsView';
+import CardPurchasesView from './views/CardPurchasesView';
 import TransactionsView from './views/TransactionsView';
 import TransfersView from './views/TransfersView';
 import { apiRequest } from './services/api';
@@ -10,7 +11,8 @@ const sections = [
   ['accounts', 'Cuentas'],
   ['transactions', 'Movimientos'],
   ['transfers', 'Transferencias'],
-  ['cards', 'Tarjetas']
+  ['cards', 'Tarjetas'],
+  ['cardPurchases', 'Compras con crédito']
 ];
 
 export default function App() {
@@ -63,6 +65,7 @@ export default function App() {
       {section === 'transactions' && <TransactionsView />}
       {section === 'transfers' && <TransfersView />}
       {section === 'cards' && <CardsView />}
+      {section === 'cardPurchases' && <CardPurchasesView />}
 
       <footer>
         <span>Finanzas personales</span>
