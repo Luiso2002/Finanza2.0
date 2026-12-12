@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import AccountsView from './views/AccountsView';
 import CardsView from './views/CardsView';
+import FundsView from './views/FundsView';
 import CardPurchasesView from './views/CardPurchasesView';
 import TransactionsView from './views/TransactionsView';
 import TransfersView from './views/TransfersView';
@@ -12,7 +13,8 @@ const sections = [
   ['transactions', 'Movimientos'],
   ['transfers', 'Transferencias'],
   ['cards', 'Tarjetas'],
-  ['cardPurchases', 'Compras con crédito']
+  ['cardPurchases', 'Compras con crédito'],
+  ['funds', 'Apartados']
 ];
 
 export default function App() {
@@ -65,6 +67,7 @@ export default function App() {
       {section === 'transactions' && <TransactionsView />}
       {section === 'transfers' && <TransfersView />}
       {section === 'cards' && <CardsView />}
+      {section === 'funds' && <FundsView />}
       {section === 'cardPurchases' && <CardPurchasesView />}
 
       <footer>

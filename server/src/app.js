@@ -6,6 +6,7 @@ const cardsRoutes = require('./modules/cards/cards.routes');
 const banksRoutes = require('./modules/banks/banks.routes');
 const transactionsRoutes = require('./modules/transactions/transactions.routes');
 const transfersRoutes = require('./modules/transfers/transfers.route');
+const fundsRoutes = require('./modules/funds/funds.routes');
 
 const app = express();
 const dbUnavailableCodes = new Set([
@@ -31,6 +32,7 @@ app.use('/api/cards', cardsRoutes);
 app.use('/api/banks', banksRoutes);
 app.use('/api/transactions', transactionsRoutes);
 app.use('/api/transfers', transfersRoutes);
+app.use('/api/funds', fundsRoutes);
 
 app.use((error, req, res, next) => {
   if (res.headersSent) return next(error);

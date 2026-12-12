@@ -29,12 +29,18 @@ async function create(input = {}) {
 
   const accountId = input.accountId ? String(input.accountId) : null;
   const creditCardId = input.creditCardId ? String(input.creditCardId) : null;
+  const fundId = input.fundId ? String(input.fundId) : null;
   if (Boolean(accountId) === Boolean(creditCardId)) throw httpError('Selecciona una cuenta o una tarjeta de crédito.');
   if (kind === 'income' && creditCardId) throw httpError('Los ingresos deben registrarse en una cuenta.');
   if ((accountId && !/^[1-9]\d*$/.test(accountId)) || (creditCardId && !/^[1-9]\d*$/.test(creditCardId))) throw httpError('Selecciona un destino válido.');
   if (creditCardId) {
     const card = await repo.findCreditCardById(creditCardId);
     if (!card || !card.isActive || card.type !== 'credit') throw httpError('Selecciona una tarjeta de crédito activa.');
+  }
+  if (fundId) {
+    if (!/^[1-9]\d*$/.test(fundId) || !accountId) throw httpError('Los apartados se usan con movimientos de una cuenta.');
+    const fund = await repo.findFundById(fundId);
+    if (!fund || !fund.isActive || String(fund.accountId) !== accountId) throw httpError('El apartado debe pertenecer a la cuenta seleccionada.');
   }
 
   const amount = String(input.amount ?? '');
@@ -65,7 +71,7 @@ async function create(input = {}) {
   if (description.length > 500) throw httpError('La descripción no puede superar 500 caracteres.');
 
   try {
-    return await repo.create({ occurredOn, kind, amount, description, accountId, creditCardId, categoryId });
+    return await repo.create({ occurredOn, kind, amount, description, accountId, creditCardId, fundId, categoryId });
   } catch (error) {
     if (error.code === '23503') throw httpError('La cuenta o categoría seleccionada ya no existe.');
     if (error.code === '23514') throw httpError('Los datos no cumplen las reglas de la base de datos.');

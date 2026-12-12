@@ -5,6 +5,7 @@ import { formatMoney, localDate } from '../utils/finance';
 const EMPTY_TRANSACTION = {
   kind: 'expense',
   accountId: '',
+  fundId: '',
   categoryId: '',
   amount: '',
   occurredOn: localDate(),
@@ -15,6 +16,7 @@ export default function TransactionsView() {
   const [transactions, setTransactions] = useState([]);
   const [accounts, setAccounts] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [funds, setFunds] = useState([]);
   const [form, setForm] = useState(EMPTY_TRANSACTION);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -30,6 +32,7 @@ export default function TransactionsView() {
       ]);
       setTransactions(transactionResult.data);
       setAccounts(optionsResult.data.accounts);
+      setFunds(optionsResult.data.funds);
       setCategories(optionsResult.data.categories);
       setError('');
     } catch (err) {
@@ -46,7 +49,8 @@ export default function TransactionsView() {
     setForm((old) => ({
       ...old,
       [name]: value,
-      ...(name === 'kind' ? { categoryId: '' } : {})
+      ...(name === 'kind' ? { categoryId: '' } : {}),
+      ...(name === 'accountId' ? { fundId: '' } : {})
     }));
   }
 
@@ -68,6 +72,7 @@ export default function TransactionsView() {
   }
 
   const matchingCategories = categories.filter((category) => category.kind === form.kind);
+  const matchingFunds = funds.filter((fund) => String(fund.accountId) === String(form.accountId));
   const categoryName = (category) => {
     if (!category.parentId) return category.name;
     const parent = categories.find((item) => String(item.id) === String(category.parentId));
@@ -95,7 +100,7 @@ export default function TransactionsView() {
                 <div className={'transaction-symbol ' + transaction.kind}>{transaction.kind === 'income' ? '＋' : '−'}</div>
                 <div className="transaction-info">
                   <strong>{transaction.description || (transaction.kind === 'income' ? 'Ingreso' : 'Gasto')}</strong>
-                  <span>{transaction.accountName}{transaction.categoryName ? ' · ' + transaction.categoryName : ''}</span>
+                  <span>{transaction.accountName || transaction.creditCardName}{transaction.categoryName ? ' · ' + transaction.categoryName : ''}{transaction.fundName ? ' · ' + transaction.fundName : ''}</span>
                   <time>{new Date(transaction.occurredOn + 'T12:00:00').toLocaleDateString('es-GT')}</time>
                 </div>
                 <strong className={'transaction-amount ' + transaction.kind}>{transaction.kind === 'income' ? '+' : '−'}{formatMoney(transaction.amount, transaction.currency)}</strong>
@@ -116,6 +121,9 @@ export default function TransactionsView() {
                 {accounts.map((account) => <option key={account.id} value={account.id}>{account.name} · {account.currency}</option>)}
               </select>
             </label>
+            {form.accountId && matchingFunds.length > 0 && <label>Apartado <span className="optional">opcional</span>
+              <select name="fundId" value={form.fundId} onChange={changeForm}><option value="">Sin apartado</option>{matchingFunds.map((fund) => <option key={fund.id} value={fund.id}>{fund.name}</option>)}</select>
+            </label>}
             <label>Categoría
               <select name="categoryId" value={form.categoryId} onChange={changeForm}>
                 <option value="">Sin categoría</option>
